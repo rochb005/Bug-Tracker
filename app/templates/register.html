@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Register | Bug Tracker{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <form method="post" class="auth-card">
+    <h1>Create account</h1>
+    <p class="muted">The first account created becomes the admin.</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }}" role="alert">{{ message }}</p>
+    {% endfor %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required minlength="3" maxlength="30" autocomplete="username"></label>
+    <label>Email <input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+    <label>Password (8+ characters) <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn primary" type="submit">Register</button>
+    <p class="muted center">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </form>
+</main>
+{% endblock %}

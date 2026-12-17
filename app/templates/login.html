@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in | Bug Tracker{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <form method="post" class="auth-card">
+    <h1>Bug Tracker</h1>
+    <p class="muted">Log in to manage your projects and issues.</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }}" role="alert">{{ message }}</p>
+    {% endfor %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required autofocus autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn primary" type="submit">Log in</button>
+    <p class="muted center">No account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+  </form>
+</main>
+{% endblock %}

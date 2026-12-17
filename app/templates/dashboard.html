@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Bug Tracker{% endblock %}
+{% block body %}
+<header class="topbar">
+  <strong class="brand">Bug&nbsp;Tracker</strong>
+  <div class="topbar-right">
+    <span id="who" class="muted"></span>
+    <button id="btn-users" class="btn small" hidden>Manage users</button>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn small" type="submit">Log out</button>
+    </form>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Projects">
+    <div class="side-head">
+      <h2>Projects</h2>
+      <button id="btn-new-project" class="btn small primary" hidden>+ New</button>
+    </div>
+    <ul id="project-list" class="project-list"></ul>
+    <p id="no-projects" class="muted" hidden>No projects yet.</p>
+  </aside>
+
+  <main class="content" id="content" hidden>
+    <div class="content-head">
+      <div>
+        <h1 id="project-name"></h1>
+        <p id="project-desc" class="muted"></p>
+      </div>
+      <div class="actions">
+        <button id="btn-members" class="btn small">Members</button>
+        <button id="btn-new-issue" class="btn primary">+ New issue</button>
+      </div>
+    </div>
+
+    <section class="stats" id="stats" aria-label="Summary"></section>
+
+    <section class="filters" aria-label="Filters">
+      <div class="tabs" id="status-tabs" role="tablist">
+        <button class="tab active" data-status="" role="tab" aria-selected="true">All</button>
+        <button class="tab" data-status="open" role="tab" aria-selected="false">Open</button>
+        <button class="tab" data-status="in_progress" role="tab" aria-selected="false">In progress</button>
+        <button class="tab" data-status="resolved" role="tab" aria-selected="false">Resolved</button>
+      </div>
+      <select id="f-priority" aria-label="Filter by priority">
+        <option value="">Any priority</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <select id="f-assignee" aria-label="Filter by assignee">
+        <option value="">Anyone</option>
+        <option value="me">Assigned to me</option>
+        <option value="unassigned">Unassigned</option>
+      </select>
+      <input id="f-q" type="search" placeholder="Search issues…" aria-label="Search issues">
+    </section>
+
+    <ul id="issue-list" class="issue-list"></ul>
+    <p id="no-issues" class="muted center" hidden>No issues match these filters.</p>
+  </main>
+
+  <section id="welcome" class="content welcome">
+    <h1>Welcome</h1>
+    <p class="muted">Select a project on the left, or create one to get started.</p>
+  </section>
+</div>
+
+<!-- Issue dialog -->
+<dialog id="issue-dialog">
+  <form id="issue-form" method="dialog">
+    <h2 id="issue-dialog-title">New issue</h2>
+    <p id="issue-error" class="flash error" role="alert" hidden></p>
+    <label>Title <input id="i-title" maxlength="120" required></label>
+    <label>Description <textarea id="i-desc" rows="5" maxlength="5000"></textarea></label>
+    <div class="row">
+      <label>Priority
+        <select id="i-priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </label>
+      <label>Status
+        <select id="i-status">
+          <option value="open">Open</option>
+          <option value="in_progress">In progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </label>
+      <label>Assignee
+        <select id="i-assignee"><option value="">Unassigned</option></select>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="i-delete" class="btn danger" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Project dialog -->
+<dialog id="project-dialog">
+  <form id="project-form" method="dialog">
+    <h2>New project</h2>
+    <p id="project-error" class="flash error" role="alert" hidden></p>
+    <label>Name <input id="p-name" maxlength="80" required></label>
+    <label>Description <textarea id="p-desc" rows="3" maxlength="1000"></textarea></label>
+    <div class="dialog-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Members dialog -->
+<dialog id="members-dialog">
+  <h2>Project members</h2>
+  <p id="members-error" class="flash error" role="alert" hidden></p>
+  <ul id="members-list" class="plain-list"></ul>
+  <form id="member-form" method="dialog" class="inline-form">
+    <input id="m-username" placeholder="Add by username" maxlength="30" aria-label="Username to add">
+    <button class="btn primary small" type="submit">Add</button>
+  </form>
+  <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
+<!-- Users dialog (admin) -->
+<dialog id="users-dialog">
+  <h2>Users</h2>
+  <table class="table">
+    <thead><tr><th>User</th><th>Email</th><th>Role</th></tr></thead>
+    <tbody id="users-body"></tbody>
+  </table>
+  <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
